@@ -22,3 +22,7 @@ Un biglietto di Natale animato fatto di caratteri, tutto in un'unica pagina `ind
 - `?per=Giulia` mostra la dedica "per Giulia"
 - Il pulsante "Copia link con la lettera" (visibile quando la pagina è sul tuo sito) crea un link che contiene già la letterina
 - `#albero`, `#palla`, `#fiori`, `#foto` aprono direttamente una scena
+
+## Sicurezza
+
+Il sito è statico e non ha server. I testi che arrivano dal link (`?per=`, `?l=`) vengono solo disegnati sul canvas o inseriti con `textContent`, mai interpretati come HTML o codice, quindi non possono eseguire script.
