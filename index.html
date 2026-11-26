@@ -66,6 +66,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 @media(max-width:560px){.tabs button{padding:0 10px;font-size:13px}.l{display:none}.s{display:inline}.ic .lbl{display:none}.ic{padding:0}.rng input{width:84px}.seg button{padding:0 9px}}
 @media(max-width:380px){#b-full{display:none}}
 .menu-wrap{position:relative}
+.tr{display:flex;align-items:center;gap:10px}
+#b-music[aria-pressed=true]{background:var(--gold);color:#1d1404;border-color:transparent}
 #b-menu .chev{width:14px;height:14px;transition:transform .2s}
 #b-menu[aria-expanded=true] .chev{transform:rotate(180deg)}
 .menu{position:absolute;top:52px;left:0;width:250px;display:grid;padding:6px;border:1px solid var(--line);border-radius:14px;background:rgba(8,13,28,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 14px 40px rgba(0,0,0,.5)}
@@ -121,12 +123,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
       <button role="menuitemradio" data-s="foto" aria-checked="false">Foto e video in ASCII</button>
       <hr>
       <button role="menuitem" id="m-letter">Scrivi la letterina</button>
+      <button role="menuitem" id="m-music">Accendi la musica</button>
       <button role="menuitem" id="m-full">Schermo intero</button>
     </div>
   </div>
+  <div class="tr">
+  <button class="ic" id="b-music" aria-pressed="false" aria-label="Musica di Natale" title="Musica di Natale">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+  </button>
   <button class="env" id="env" aria-label="Apri la letterina" title="Letterina">
     <svg viewBox="0 0 62 46" aria-hidden="true"><rect x="1" y="3" width="60" height="40" rx="4" fill="#fbf1dc" stroke="#c9a46b"/><path d="M2 5l29 21L60 5" fill="#f1e1bf" stroke="#c9a46b"/><path d="M2 42l22-17M60 42L38 25" stroke="#d8bd8c" fill="none"/><circle cx="31" cy="26" r="7.5" fill="#c8102e"/><path d="M27.5 26.5l2.4 2.3 4.6-5" stroke="#ffd166" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M50 9l3-3M53 9l-3-3" stroke="#1f7a3a" stroke-width="2"/></svg>
   </button>
+  </div>
 </header>
 <div id="letter" class="lt-back" hidden>
   <div class="lt-paper" role="dialog" aria-modal="true" aria-labelledby="lt-h">
@@ -1021,6 +1029,48 @@ function startRec(){
   recT=setTimeout(stopRec,dur*1000+150);
 }
 dlB.addEventListener('click',()=>{if(mr){stopRec();return}if(conv.kind==='image')conv.snap=true;else startRec()});
+/* carillon: public-domain carols synthesised live with Web Audio */
+const MUSIC=(()=>{
+  let ac=null,master=null,on=false,timer=0,song=0,idx=0,next=0,pos=0;
+  const hz=n=>{const m=/^([A-G])(#?)(\d)$/.exec(n),st={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0)+(+m[3]+1)*12;return 440*Math.pow(2,(st-69)/12)};
+  const parse=t=>t.trim().split(/\s+/).map(x=>{const [n,d]=x.split(':');return{f:n==='R'?0:hz(n),d:+d}});
+  const DA='G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2',
+    DB='D5:1.5 E5:.5 F5:1 D5:1 E5:1.5 F5:.5 G5:1 D5:1 E5:.5 F#5:.5 G5:1 A5:.5 B5:.5 C6:1 B5:1 A5:1 G5:2';
+  const SONGS=[
+    {bpm:132,bells:1,ev:parse('E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4')},
+    {bpm:120,ev:parse('G4:1 C5:1 C5:.5 D5:.5 C5:.5 B4:.5 A4:1 A4:1 A4:1 D5:1 D5:.5 E5:.5 D5:.5 C5:.5 B4:1 G4:1 G4:1 E5:1 E5:.5 F5:.5 E5:.5 D5:.5 C5:1 A4:1 G4:.5 G4:.5 A4:1 D5:1 B4:1 C5:3')},
+    {bpm:112,ev:parse(DA+' '+DA+' '+DB+' '+DA)}];
+  function tone(f,t,d){
+    const len=Math.max(.6,d*1.7),g=ac.createGain(),o=ac.createOscillator(),o2=ac.createOscillator(),o3=ac.createOscillator(),g2=ac.createGain(),g3=ac.createGain();
+    o.frequency.value=f;o2.frequency.value=f*2;o3.frequency.value=f*3.01;g2.gain.value=.22;g3.gain.value=.06;
+    o.connect(g);o2.connect(g2);g2.connect(g);o3.connect(g3);g3.connect(g);g.connect(master);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+    for(const x of[o,o2,o3]){x.start(t);x.stop(t+len+.05)}
+  }
+  let nb=null;
+  function bell(t,v){if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.25,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}
+    const s=ac.createBufferSource(),hp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;hp.type='highpass';hp.frequency.value=6500;g.gain.value=v;s.connect(hp);hp.connect(g);g.connect(master);s.start(t)}
+  function schedule(){
+    while(next<ac.currentTime+.4){const S=SONGS[song],e=S.ev[idx],beat=60/S.bpm;
+      if(e.f)tone(e.f,next,e.d*beat);
+      if(S.bells)for(let b=Math.ceil(pos-1e-6);b<pos+e.d-1e-6;b++)bell(next+(b-pos)*beat,b%2?.05:.09);
+      next+=e.d*beat;pos+=e.d;idx++;
+      if(idx>=S.ev.length){idx=0;pos=0;song=(song+1)%SONGS.length;next+=beat*3}}
+  }
+  function toggle(){
+    if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ac=new AC();
+      master=ac.createGain();master.gain.value=0;const out=ac.createGain();out.gain.value=1;master.connect(out);out.connect(ac.destination);
+      const dl=ac.createDelay(1),fb=ac.createGain(),wet=ac.createGain();dl.delayTime.value=.24;fb.gain.value=.32;wet.gain.value=.28;master.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(out)}
+    if(on){on=false;clearInterval(timer);master.gain.setTargetAtTime(0,ac.currentTime,.12)}
+    else{try{ac.resume()}catch(e){}on=true;master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(.22,ac.currentTime,.05);next=ac.currentTime+.08;timer=setInterval(schedule,100);schedule()}
+    return on;
+  }
+  return{toggle};
+})();
+const bMus=$('#b-music'),mMus=$('#m-music');
+function musicToggle(){const on=MUSIC.toggle();bMus.setAttribute('aria-pressed',on?'true':'false');bMus.title=on?'Spegni la musica':'Musica di Natale';mMus.textContent=on?'Spegni la musica':'Accendi la musica'}
+bMus.addEventListener('click',musicToggle);
+mMus.addEventListener('click',()=>{openMenu(false);musicToggle()});
 const bF=$('#m-full');
 if(!document.fullscreenEnabled)bF.hidden=true;
 bF.addEventListener('click',()=>{openMenu(false);try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}});

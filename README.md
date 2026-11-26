@@ -8,6 +8,7 @@ Un biglietto di Natale animato fatto di caratteri, tutto in un'unica pagina `ind
 - **Foto e video in ASCII**: carichi una foto o un video (verticale o orizzontale) e diventa fatto di caratteri; puoi scaricare il risultato come immagine PNG o come video MP4
 - **Letterina**: tocca la busta in alto a destra per scrivere un messaggio
 - Tocca la scritta "BUON NATALE" per i coriandoli
+- **Musica**: un carillon suonato dal browser con melodie tradizionali di pubblico dominio (Jingle Bells, We Wish You a Merry Christmas, Deck the Halls), nessun file audio
 
 ## Pubblicarlo
 
