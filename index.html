@@ -798,10 +798,13 @@ function paintRec(cells,nc,nr){
   for(const [col,l] of g){rctx.fillStyle=col;rctx.globalAlpha=.22;for(const c of l)rctx.fillRect(x0+c[0]*cwf*k,y0+c[1]*chf*k,cwf*k+.5,chf*k+.5);
     rctx.globalAlpha=1;for(const c of l)rctx.fillText(c[2],x0+(c[0]+.5)*cwf*k,y0+(c[1]+.55)*chf*k)}
 }
-function saveBlob(b,name){
+let DLNS=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLNS=d}).catch(()=>{})}catch(e){}
+async function saveBlob(b,name){
+  if(DLNS){try{await DLNS.save({filename:name,data:b});srcName.textContent='Scaricato: '+name}
+    catch(e){const c=e&&e.code;srcName.textContent=c==='declined'?'Download annullato':c==='host_unavailable'?'Questa app non può salvare file: apri il link da un browser':c==='rate_limited'?'Attendi un attimo e riprova':'Download non riuscito qui: prova dal tuo sito'}
+    return}
   const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);
-  try{a.click()}catch(e){}a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
-  srcName.textContent=window.top!==window.self?'Qui dentro Claude i download sono bloccati: apri la pagina dal tuo sito (GitHub Pages) per scaricare':'Scaricato: '+name;
+  try{a.click()}catch(e){}a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);srcName.textContent='Scaricato: '+name;
 }
 const conv={
   fine:true,noTitle:true,bg:.22,fsz:7,mode:'color',edges:true,kind:'demo',img:null,vid:null,url:'',text:'',
