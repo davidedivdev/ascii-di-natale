@@ -67,6 +67,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 @media(max-width:380px){#b-full{display:none}}
 .menu-wrap{position:relative}
 .tr{display:flex;align-items:center;gap:10px}
+.mwrap{position:relative}
+.cue{position:absolute;top:50%;right:calc(100% + 4px);display:flex;align-items:center;gap:2px;pointer-events:none;color:#ffd166;font:700 21px/1 "Mountains of Christmas",cursive;text-shadow:0 0 10px rgba(255,180,80,.85);white-space:nowrap;transform:translateY(-50%);animation:cue .8s ease-in-out infinite}
+.cue svg{width:30px;height:22px;flex:none}
+@keyframes cue{50%{transform:translate(-7px,-50%)}}
+@media(prefers-reduced-motion:reduce){.cue{animation:none}}
 #b-music[aria-pressed=true]{background:var(--gold);color:#1d1404;border-color:transparent}
 #b-menu .chev{width:14px;height:14px;transition:transform .2s}
 #b-menu[aria-expanded=true] .chev{transform:rotate(180deg)}
@@ -128,9 +133,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     </div>
   </div>
   <div class="tr">
+  <div class="mwrap">
   <button class="ic" id="b-music" aria-pressed="false" aria-label="Musica di Natale" title="Musica di Natale">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
   </button>
+  <span class="cue" id="cue" aria-hidden="true">Musica!<svg viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c8-8 15-9 23-5"/><path d="M19 4l7 6-8 4"/></svg></span>
+  </div>
   <button class="env" id="env" aria-label="Apri la letterina" title="Letterina">
     <svg viewBox="0 0 62 46" aria-hidden="true"><rect x="1" y="3" width="60" height="40" rx="4" fill="#fbf1dc" stroke="#c9a46b"/><path d="M2 5l29 21L60 5" fill="#f1e1bf" stroke="#c9a46b"/><path d="M2 42l22-17M60 42L38 25" stroke="#d8bd8c" fill="none"/><circle cx="31" cy="26" r="7.5" fill="#c8102e"/><path d="M27.5 26.5l2.4 2.3 4.6-5" stroke="#ffd166" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M50 9l3-3M53 9l-3-3" stroke="#1f7a3a" stroke-width="2"/></svg>
   </button>
@@ -1037,11 +1045,11 @@ const MUSIC=(()=>{
   const DA='G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2',
     DB='D5:1.5 E5:.5 F5:1 D5:1 E5:1.5 F5:.5 G5:1 D5:1 E5:.5 F#5:.5 G5:1 A5:.5 B5:.5 C6:1 B5:1 A5:1 G5:2';
   const SONGS=[
-    {bpm:132,bells:1,ev:parse('E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4')},
-    {bpm:120,ev:parse('G4:1 C5:1 C5:.5 D5:.5 C5:.5 B4:.5 A4:1 A4:1 A4:1 D5:1 D5:.5 E5:.5 D5:.5 C5:.5 B4:1 G4:1 G4:1 E5:1 E5:.5 F5:.5 E5:.5 D5:.5 C5:1 A4:1 G4:.5 G4:.5 A4:1 D5:1 B4:1 C5:3')},
-    {bpm:112,ev:parse(DA+' '+DA+' '+DB+' '+DA)}];
+    {bpm:184,bells:1,ev:parse('E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4')},
+    {bpm:168,ev:parse('G4:1 C5:1 C5:.5 D5:.5 C5:.5 B4:.5 A4:1 A4:1 A4:1 D5:1 D5:.5 E5:.5 D5:.5 C5:.5 B4:1 G4:1 G4:1 E5:1 E5:.5 F5:.5 E5:.5 D5:.5 C5:1 A4:1 G4:.5 G4:.5 A4:1 D5:1 B4:1 C5:3')},
+    {bpm:160,ev:parse(DA+' '+DA+' '+DB+' '+DA)}];
   function tone(f,t,d){
-    const len=Math.max(.6,d*1.7),g=ac.createGain(),o=ac.createOscillator(),o2=ac.createOscillator(),o3=ac.createOscillator(),g2=ac.createGain(),g3=ac.createGain();
+    const len=Math.max(.35,d*1.3),g=ac.createGain(),o=ac.createOscillator(),o2=ac.createOscillator(),o3=ac.createOscillator(),g2=ac.createGain(),g3=ac.createGain();
     o.frequency.value=f;o2.frequency.value=f*2;o3.frequency.value=f*3.01;g2.gain.value=.22;g3.gain.value=.06;
     o.connect(g);o2.connect(g2);g2.connect(g);o3.connect(g3);g3.connect(g);g.connect(master);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);
@@ -1055,7 +1063,7 @@ const MUSIC=(()=>{
       if(e.f)tone(e.f,next,e.d*beat);
       if(S.bells)for(let b=Math.ceil(pos-1e-6);b<pos+e.d-1e-6;b++)bell(next+(b-pos)*beat,b%2?.05:.09);
       next+=e.d*beat;pos+=e.d;idx++;
-      if(idx>=S.ev.length){idx=0;pos=0;song=(song+1)%SONGS.length;next+=beat*3}}
+      if(idx>=S.ev.length){idx=0;pos=0;song=(song+1)%SONGS.length;next+=beat*1.5}}
   }
   function toggle(){
     if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ac=new AC();
@@ -1068,7 +1076,8 @@ const MUSIC=(()=>{
   return{toggle};
 })();
 const bMus=$('#b-music'),mMus=$('#m-music');
-function musicToggle(){const on=MUSIC.toggle();bMus.setAttribute('aria-pressed',on?'true':'false');bMus.title=on?'Spegni la musica':'Musica di Natale';mMus.textContent=on?'Spegni la musica':'Accendi la musica'}
+const cue=$('#cue');try{if(localStorage.getItem('natale-music-seen'))cue.hidden=true}catch(e){}
+function musicToggle(){const on=MUSIC.toggle();cue.hidden=true;try{localStorage.setItem('natale-music-seen','1')}catch(e){}bMus.setAttribute('aria-pressed',on?'true':'false');bMus.title=on?'Spegni la musica':'Musica di Natale';mMus.textContent=on?'Spegni la musica':'Accendi la musica'}
 bMus.addEventListener('click',musicToggle);
 mMus.addEventListener('click',()=>{openMenu(false);musicToggle()});
 const bF=$('#m-full');
