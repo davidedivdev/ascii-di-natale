@@ -176,6 +176,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     <label class="chk" for="edges"><input type="checkbox" id="edges" checked> Bordi</label>
     <label class="rng" for="dens">Dettaglio <input type="range" id="dens" min="1" max="9" step="1" value="6"></label>
     <button type="button" class="btn" id="copy">Copia testo</button>
+    <button type="button" class="btn" id="dl">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>
+      <span id="dl-l">Scarica video</span>
+    </button>
   </div>
 </div>
 
@@ -784,6 +788,21 @@ function paintDemo(c,T){
   g.fillStyle=fg;g.beginPath();g.ellipse(366,425,15,34*fl,Math.sin(T*3)*.05,0,TAU);g.fill();
   const hg=g.createRadialGradient(366,425,0,366,425,130);hg.addColorStop(0,'rgba(255,190,90,.28)');hg.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=hg;g.fillRect(236,295,260,260);
 }
+const REC=document.createElement('canvas'),rctx=REC.getContext('2d');
+function sizeRec(nc,nr){const w=nc*FG.cw,h=nr*FG.chh,k=Math.min(3,1920/Math.max(w,h));REC.width=Math.max(2,Math.round(w*k/2)*2);REC.height=Math.max(2,Math.round(h*k/2)*2)}
+function paintRec(cells,nc,nr){
+  const cwf=FG.cw,chf=FG.chh,w=nc*cwf,h=nr*chf,k=Math.min(REC.width/w,REC.height/h),x0=(REC.width-w*k)/2,y0=(REC.height-h*k)/2;
+  rctx.globalAlpha=1;rctx.fillStyle='#060a15';rctx.fillRect(0,0,REC.width,REC.height);
+  rctx.font='700 '+(FG.fs*1.18*k).toFixed(2)+'px '+FONT;rctx.textAlign='center';rctx.textBaseline='middle';
+  const g=new Map();for(const c of cells){let l=g.get(c[3]);if(!l)g.set(c[3],l=[]);l.push(c)}
+  for(const [col,l] of g){rctx.fillStyle=col;rctx.globalAlpha=.22;for(const c of l)rctx.fillRect(x0+c[0]*cwf*k,y0+c[1]*chf*k,cwf*k+.5,chf*k+.5);
+    rctx.globalAlpha=1;for(const c of l)rctx.fillText(c[2],x0+(c[0]+.5)*cwf*k,y0+(c[1]+.55)*chf*k)}
+}
+function saveBlob(b,name){
+  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);
+  try{a.click()}catch(e){}a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  srcName.textContent=window.top!==window.self?'Qui dentro Claude i download sono bloccati: apri la pagina dal tuo sito (GitHub Pages) per scaricare':'Scaricato: '+name;
+}
 const conv={
   fine:true,noTitle:true,bg:.22,fsz:7,mode:'color',edges:true,kind:'demo',img:null,vid:null,url:'',text:'',
   off:document.createElement('canvas'),demo:document.createElement('canvas'),
@@ -816,7 +835,7 @@ const conv={
     let d;try{g.drawImage(s,0,0,nc,nr);d=g.getImageData(0,0,nc,nr).data}catch(e){return}
     const n=nc*nr,L=new Float32Array(n);let lo=1,hi=0;
     for(let i=0;i<n;i++){const l=(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2])/255;L[i]=l;if(l<lo)lo=l;if(l>hi)hi=l}
-    const rg=Math.max(.08,hi-lo),fx0=Math.round((W/2-nc*FG.cw/2-FG.ox)/FG.cw),fy0=Math.round((top+(bh-nr*FG.chh)/2-FG.oy)/FG.chh),lines=[];
+    const keep=this.rec||this.snap,cells=[],rg=Math.max(.08,hi-lo),fx0=Math.round((W/2-nc*FG.cw/2-FG.ox)/FG.cw),fy0=Math.round((top+(bh-nr*FG.chh)/2-FG.oy)/FG.chh),lines=[];
     for(let y=0;y<nr;y++){let line='';
       for(let x=0;x<nc;x++){const i=y*nc+x,ln=Math.pow((L[i]-lo)/rg,1.15);let c=' ';
         if(ln>.09){c=CRAMP[Math.min(CRAMP.length-1,1+Math.floor(ln*(CRAMP.length-1)))];
@@ -825,9 +844,10 @@ const conv={
             const gx2=(cc+2*e+h)-(a+2*dd+f),gy2=(f+2*gg+h)-(a+2*b+cc);
             if(Math.hypot(gx2,gy2)/rg>.95&&ln>.12)c=dirChar(-gy2/FG.chh,gx2/FG.cw)}}
         line+=c;
-        if(c!==' '){const fx=fx0+x,fy=fy0+y;if(fx>=0&&fy>=0&&fx<FG.cols&&fy<FG.rows){const idx=fy*FG.cols+fx;FG.CH[idx]=c;FG.CO[idx]=this.color(d,i*4,ln)}}}
+        if(c!==' '){const fx=fx0+x,fy=fy0+y,col=this.color(d,i*4,ln);if(keep)cells.push([x,y,c,col]);if(fx>=0&&fy>=0&&fx<FG.cols&&fy<FG.rows){const idx=fy*FG.cols+fx;FG.CH[idx]=c;FG.CO[idx]=col}}}
       lines.push(line.replace(/\s+$/,''))}
-    this.text=lines.join('\n');
+    this.text=lines.join('\n');this.lastN=[nc,nr];
+    if(keep){if(this.snap){this.snap=false;sizeRec(nc,nr);paintRec(cells,nc,nr);REC.toBlob(b=>{if(b)saveBlob(b,'ascii-natale.png')},'image/png')}else paintRec(cells,nc,nr)}
     fineOcclude();
   }
 };
@@ -951,7 +971,7 @@ function loadFile(f){
   const nm=f.name||'',isV=/^video\//.test(f.type)||(!f.type&&/\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(nm)),isI=/^image\//.test(f.type)||(!f.type&&/\.(jpe?g|png|gif|webp|heic|heif|avif|bmp)$/i.test(nm));
   if(!isV&&!isI){srcName.textContent='Formato non supportato: scegli una foto o un video';return}
   if(objURL)URL.revokeObjectURL(objURL);objURL=URL.createObjectURL(f);
-  if(conv.vid){conv.vid.pause();conv.vid.remove();conv.vid=null}
+  stopRec();if(conv.vid){conv.vid.pause();conv.vid.remove();conv.vid=null}
   srcName.textContent='Caricamento…';
   if(isV){
     const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.loop=true;v.playsInline=true;
@@ -964,8 +984,8 @@ function loadFile(f){
     v.src=objURL;try{v.load()}catch(e){}
     const p=v.play();if(p&&p.catch)p.catch(()=>{if(conv.vid===v&&!ok)srcName.textContent='Tocca il disegno per avviare il video'});
     setTimeout(()=>{if(conv.vid===v&&!ok)srcName.textContent='Il video non parte: tocca il disegno per avviarlo, oppure prova un MP4'},4500);
-    conv.vid=v;conv.kind='video';
-  }else{const im=new Image();im.onload=()=>{conv.img=im;conv.kind='image';srcName.textContent=nm};
+    conv.vid=v;conv.kind='video';dlLabel();
+  }else{const im=new Image();im.onload=()=>{conv.img=im;conv.kind='image';srcName.textContent=nm;dlLabel()};
     im.onerror=()=>{srcName.textContent=/heic|heif/i.test(nm+f.type)?'Le foto HEIC qui non si aprono: prova JPG o PNG':'Questa immagine non si apre: prova JPG o PNG'};im.src=objURL}
   if(cur!=='foto')go('foto');
 }
@@ -978,6 +998,26 @@ $('#dens').addEventListener('input',e=>{conv.userSize=true;conv.fsz=13-Number(e.
 $('#copy').addEventListener('click',async()=>{const b=$('#copy'),t=conv.text||'';let ok=false;
   try{await navigator.clipboard.writeText(t);ok=true}catch(err){try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}}
   b.textContent=ok?'Copiato!':'Copia non riuscita';setTimeout(()=>{b.textContent='Copia testo'},1800)});
+/* download: PNG for photos, recorded ASCII video for video and demo */
+const dlB=$('#dl'),dlL=$('#dl-l');let mr=null,recT=0,recTick=0;
+const dlLabel=()=>{if(!mr)dlL.textContent=conv.kind==='image'?'Scarica immagine':'Scarica video'};
+function pickMime(){for(const m of['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'])try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}return''}
+function stopRec(){clearTimeout(recT);clearInterval(recTick);if(mr&&mr.state!=='inactive')mr.stop()}
+function startRec(){
+  if(!window.MediaRecorder||!REC.captureStream){srcName.textContent='Questo browser non sa registrare video: prova con Chrome';return}
+  const n=conv.lastN||[80,60];sizeRec(n[0],n[1]);rctx.fillStyle='#060a15';rctx.fillRect(0,0,REC.width,REC.height);
+  const mime=pickMime(),chunks=[];
+  try{mr=new MediaRecorder(REC.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:8e6}:{})}catch(e){mr=null;srcName.textContent='Registrazione non disponibile su questo browser';return}
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mr.onstop=()=>{conv.rec=false;const type=(mr&&mr.mimeType)||mime||'video/webm';mr=null;dlLabel();
+    if(chunks.length)saveBlob(new Blob(chunks,{type}),'ascii-natale.'+(/mp4/.test(type)?'mp4':'webm'))};
+  let dur=6;const v=conv.vid;
+  if(conv.kind==='video'&&v){const d=v.duration;dur=isFinite(d)&&d>0?Math.min(d,60):10;try{v.currentTime=0}catch(e){}const p=v.play();if(p&&p.catch)p.catch(()=>{})}
+  conv.rec=true;mr.start(250);const t0r=now();
+  recTick=setInterval(()=>{const e=now()-t0r;dlL.textContent='Registro '+Math.floor(e)+'/'+Math.ceil(dur)+' s · Ferma'},250);
+  recT=setTimeout(stopRec,dur*1000+150);
+}
+dlB.addEventListener('click',()=>{if(mr){stopRec();return}if(conv.kind==='image')conv.snap=true;else startRec()});
 const bF=$('#m-full');
 if(!document.fullscreenEnabled)bF.hidden=true;
 bF.addEventListener('click',()=>{openMenu(false);try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}});

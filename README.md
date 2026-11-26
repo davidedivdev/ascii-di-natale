@@ -5,7 +5,7 @@ Un biglietto di Natale animato fatto di caratteri, tutto in un'unica pagina `ind
 - **Albero 3D** che ruota, con palline, festoni, lucine, stella e regali
 - **Palla di neve 3D** con casetta, pupazzo, abete e neve che turbina (toccala per scuoterla)
 - **Stelle di Natale 3D**, un mazzo di fiori con foglie, rametti di pino e bacche
-- **Foto e video in ASCII**: carichi una foto o un video e diventa fatto di caratteri
+- **Foto e video in ASCII**: carichi una foto o un video (verticale o orizzontale) e diventa fatto di caratteri; puoi scaricare il risultato come immagine PNG o come video MP4
 - **Letterina**: tocca la busta in alto a destra per scrivere un messaggio
 - Tocca la scritta "BUON NATALE" per i coriandoli
 
